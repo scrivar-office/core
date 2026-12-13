@@ -39,7 +39,11 @@
 #include <vector>
 #include "../graphics/pro/Fonts.h"
 
-#define ONLYOFFICE_FONTS_VERSION     15
+// SCRIVAR-IME (modified by Scrivar Inc., 2026-12-13): 15 -> 16 so every
+// existing profile regenerates its cached font tables (AllFonts.js,
+// font_selection.bin) without the legacy CJK charmap codes; see
+// CApplicationFontsSymbols::CheckSymbols in ApplicationFonts.cpp.
+#define ONLYOFFICE_FONTS_VERSION     16
 #define ONLYOFFICE_ALL_FONTS_VERSION 2
 
 class CApplicationFontsWorkerBreaker

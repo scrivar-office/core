@@ -1976,6 +1976,33 @@ namespace NSFonts
 
 		for (int nCharMap = 0; nCharMap < pFace->num_charmaps; nCharMap++)
 		{
+			// SCRIVAR-IME (modified by Scrivar Inc., 2026-12-13): skip legacy
+			// multi-byte CJK charmaps. Their codes are Big5 / GB2312 / Shift-JIS /
+			// Wansung / Johab byte pairs, not Unicode code points, but every code
+			// found here is recorded as a Unicode code point in the
+			// window["__fonts_ranges"] fallback table. macOS ships fonts with such
+			// charmaps: Heiti TC has a Macintosh-platform Traditional Chinese
+			// (Big5) cmap and Heiti SC a Simplified Chinese (GB) one, which
+			// FreeType reports as FT_ENCODING_APPLE_ROMAN. Hangul syllables whose
+			// code points look like Big5/GB byte pairs (U+xx40-xx7E, U+xxA1-xxFE)
+			// therefore fell back to Heiti and were drawn as unrelated Chinese
+			// characters: 합 (U+D569) appeared as Big5 0xD569 (掂). Keep this
+			// across upstream rebases until upstream fixes it.
+			FT_CharMap pCharMap = pFace->charmaps[nCharMap];
+			if (TT_PLATFORM_MACINTOSH == pCharMap->platform_id && TT_MAC_ID_ROMAN != pCharMap->encoding_id)
+				continue;
+			switch (pCharMap->encoding)
+			{
+			case FT_ENCODING_SJIS:
+			case FT_ENCODING_PRC:
+			case FT_ENCODING_BIG5:
+			case FT_ENCODING_WANSUNG:
+			case FT_ENCODING_JOHAB:
+				continue;
+			default:
+				break;
+			}
+
 			FT_Set_Charmap(pFace, pFace->charmaps[nCharMap]);
 
 			FT_UInt indexG;
